@@ -178,7 +178,7 @@ wheels = [
 [[package]]
 name = "audio-tui"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "miniaudio" },
     { name = "textual" },
