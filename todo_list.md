@@ -1,11 +1,11 @@
 # Audio Segment Cutter - To-Do List
 
 ## 1. Project Setup
-- [ ] Initialize Python project with `pyproject.toml` using `uv`.
+- [x] Initialize Python project with `pyproject.toml` using `uv`.
     - Add dependencies: `textual`, `miniaudio`.
     - Add dev dependencies: `pytest`, `pytest-asyncio`, `textual-dev`.
     - Define entry point: `audio-tui` → `audio_tui.app:main`.
-- [ ] Create `run.sh` script (`uv run audio-tui "$@"`).
+- [x] Create `run.sh` script (`uv run audio-tui "$@"`).
 
 ## 2. Application Core (Pure Logic & Wrappers)
 - [ ] Create `audio_tui/__init__.py`.
