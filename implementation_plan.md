@@ -64,7 +64,7 @@ Main Textual `App` class with:
 
 - **File browser**: Accept CLI arg or press `o` to open a file dialog (Textual's `DirectoryTree` or simple input)
 - **Audio player**: Play/pause with Space; display progress bar and current time
-- **Seek**: `←/→` skip ±5 seconds, `Shift+←/→` skip ±1 second
+- **Seek**: `h/l` skip ±1 second, `H/L` skip ±5 seconds
 - **Mark timestamps**: `s` sets start, `e` sets end (defaults: start=0, end=duration)
 - **Preview**: `p` plays only the `[start, end]` segment
 - **Save**: `Enter` runs `ffmpeg -i <source> -ss <start> -to <end> -c copy <output>` via subprocess
@@ -119,7 +119,7 @@ Player wrapper tests (miniaudio mocked):
 Textual `Pilot` integration tests (headless, no real audio):
 
 - **`test_keybinding_set_start_end`** — simulate `s`/`e` key presses, verify markers update
-- **`test_keybinding_seek`** — simulate `←`/`→`, verify position label changes
+- **`test_keybinding_seek`** — simulate `h`/`l`/`H`/`L`, verify position label changes
 - **`test_save_triggers_ffmpeg`** — mock `cutter.run_cut`, press `Enter`, assert called
 
 ## Verification Plan
@@ -138,7 +138,7 @@ cd /Users/liting/Projects/audio-tui && uv run pytest -v
 1. Run `cd /Users/liting/Projects/audio-tui && uv run audio-tui <some_mp3_file>`
 2. Verify the TUI appears with the file loaded, duration shown
 3. Press `Space` to play — audio should play, progress bar should advance
-4. Press `←`/`→` to seek ±5s — position should jump accordingly
+4. Press `h`/`l` to seek ±1s, or `H`/`L` to seek ±5s — position should jump accordingly
 5. Press `s` to mark start, seek forward, press `e` to mark end
 6. Press `p` to preview — only the segment should play
 7. Press `Enter` to save — verify the output file is created and contains the correct segment
