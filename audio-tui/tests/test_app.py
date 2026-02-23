@@ -27,6 +27,34 @@ async def test_keybinding_set_start_end():
         assert app.end_time == 50.0
 
 @pytest.mark.asyncio
+async def test_keybinding_input_start_end():
+    app = AudioPlayerApp()
+    app.player.duration = 100.0
+    
+    async with app.run_test() as pilot:
+        # Press S
+        await pilot.press("S")
+        await pilot.pause() # Wait for modal
+        
+        # Set value directly and submit
+        from textual.widgets import Input
+        app.query_one(Input).value = "10"
+        await pilot.press("enter")
+        await pilot.pause()
+        
+        assert app.start_time == 10.0
+        
+        # Press E
+        await pilot.press("E")
+        await pilot.pause()
+        
+        app.query_one(Input).value = "50"
+        await pilot.press("enter")
+        await pilot.pause()
+        
+        assert app.end_time == 50.0
+
+@pytest.mark.asyncio
 async def test_keybinding_seek():
     app = AudioPlayerApp()
     app.player.duration = 100.0

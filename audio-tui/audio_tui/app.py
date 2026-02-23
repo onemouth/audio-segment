@@ -3,11 +3,57 @@ import sys
 import tempfile
 from textual.app import App, ComposeResult
 from textual.containers import Container, Horizontal, Vertical
-from textual.widgets import Header, Footer, Static, ProgressBar, Label
+from textual.widgets import Header, Footer, Static, ProgressBar, Label, Input
 from textual.reactive import reactive
+from textual.screen import ModalScreen
 
 from audio_tui.player import AudioPlayer
-from audio_tui.cutter import run_cut, generate_output_filename, format_timestamp
+from audio_tui.cutter import run_cut, generate_output_filename, format_timestamp, parse_timestamp
+
+class TimeInputScreen(ModalScreen[str]):
+    """Screen for entering a timestamp."""
+    
+    BINDINGS = [("escape", "cancel", "Cancel")]
+
+    CSS = """
+    TimeInputScreen {
+        align: center middle;
+    }
+    #dialog {
+        padding: 1 2;
+        width: 40;
+        height: auto;
+        border: solid green;
+        background: $surface;
+    }
+    #question {
+        width: 100%;
+        content-align: center middle;
+        margin-bottom: 1;
+    }
+    """
+
+    def __init__(self, title: str, default_value: str = ""):
+        super().__init__()
+        self.title_text = title
+        self.default_value = default_value
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="dialog"):
+            yield Label(self.title_text, id="question")
+            yield Input(value=self.default_value, placeholder="e.g. 01:23 or 83.5", id="time-input")
+
+    def on_mount(self) -> None:
+        input_widget = self.query_one(Input)
+        input_widget.focus()
+        input_widget.cursor_position = len(self.default_value)
+
+    def on_input_submitted(self, event: Input.Submitted) -> None:
+        self.dismiss(event.value)
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
+
 
 class AudioPlayerApp(App):
     """An audio player TUI."""
@@ -62,6 +108,8 @@ class AudioPlayerApp(App):
         ("L", "seek_forward_fast", "+5s"),
         ("s", "set_start", "Set Start"),
         ("e", "set_end", "Set End"),
+        ("S", "input_start", "Input Start"),
+        ("E", "input_end", "Input End"),
         ("p", "preview", "Preview Cut"),
         ("escape", "stop_preview", "Original"),
         ("enter", "save_cut", "Save"),
@@ -235,6 +283,52 @@ class AudioPlayerApp(App):
             self.start_time = 0.0
         self._update_markers_str()
         self.notify(f"End set to {format_timestamp(self.end_time)}")
+
+    def action_input_start(self) -> None:
+        """Action for S: input start marker."""
+        if self.player.duration <= 0: return
+        
+        def check_time(time_str: str | None) -> None:
+            if time_str is not None:
+                try:
+                    parsed_time = parse_timestamp(time_str)
+                    if parsed_time < 0 or parsed_time > self.player.duration:
+                        self.notify("Time out of range", severity="error")
+                        return
+                    self.start_time = parsed_time
+                    if self.start_time > self.end_time:
+                        self.end_time = self.player.duration
+                    self._update_markers_str()
+                    self.notify(f"Start set to {format_timestamp(self.start_time)}")
+                    self.player.seek(self.start_time)
+                    self._update_ui()
+                except ValueError as e:
+                    self.notify(str(e), severity="error")
+
+        self.push_screen(TimeInputScreen("Enter start timecode:", format_timestamp(self.start_time)), check_time)
+
+    def action_input_end(self) -> None:
+        """Action for E: input end marker."""
+        if self.player.duration <= 0: return
+        
+        def check_time(time_str: str | None) -> None:
+            if time_str is not None:
+                try:
+                    parsed_time = parse_timestamp(time_str)
+                    if parsed_time < 0 or parsed_time > self.player.duration:
+                        self.notify("Time out of range", severity="error")
+                        return
+                    self.end_time = parsed_time
+                    if self.end_time < self.start_time:
+                        self.start_time = 0.0
+                    self._update_markers_str()
+                    self.notify(f"End set to {format_timestamp(self.end_time)}")
+                    self.player.seek(self.end_time)
+                    self._update_ui()
+                except ValueError as e:
+                    self.notify(str(e), severity="error")
+
+        self.push_screen(TimeInputScreen("Enter end timecode:", format_timestamp(self.end_time)), check_time)
 
     def action_preview(self) -> None:
         """Action for p: preview cut."""
