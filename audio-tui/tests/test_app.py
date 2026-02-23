@@ -38,7 +38,7 @@ async def test_keybinding_input_start_end():
         
         # Set value directly and submit
         from textual.widgets import Input
-        app.query_one(Input).value = "10"
+        app.screen.query_one(Input).value = "10"
         await pilot.press("enter")
         await pilot.pause()
         
@@ -48,7 +48,7 @@ async def test_keybinding_input_start_end():
         await pilot.press("E")
         await pilot.pause()
         
-        app.query_one(Input).value = "50"
+        app.screen.query_one(Input).value = "50"
         await pilot.press("enter")
         await pilot.pause()
         

@@ -28,6 +28,7 @@
     - [x] Implement playback controls (`Space` for play/pause).
     - [x] Implement seek controls (`h/l` ±1s, `H/L` ±5s).
     - [x] Implement timestamp markers (`s` for start, `e` for end).
+    - [x] Implement direct timecode input for markers (`S` for start, `E` for end).
     - [x] Implement preview functionality (`p` key).
     - [x] Implement save functionality (`Enter` key) using subprocess to run `ffmpeg`.
 
@@ -45,6 +46,7 @@
     - `test_play_segment_boundaries`
 - [x] Write `tests/test_app.py`:
     - [x] `test_keybinding_set_start_end`
+    - [x] `test_keybinding_input_start_end`
     - [x] `test_keybinding_seek`
     - [x] `test_save_triggers_ffmpeg`
 
